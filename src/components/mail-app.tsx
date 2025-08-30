@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Email } from '@/lib/types';
 import { Sidebar } from '@/components/sidebar';
 import { ContactPanel } from '@/components/contact-panel';
@@ -8,10 +8,14 @@ import { EmailDisplay } from './email-display';
 import { dummyEmails } from '@/lib/dummy-data';
 
 export function MailApp() {
-  const [selectedEmail, setSelectedEmail] = useState<Email | null>(dummyEmails[0]);
+  const [selectedEmail, setSelectedEmail] = useState<Email | null>(null);
 
   // For mobile view, we need to know if we are showing list or detail
   const [mobileView, setMobileView] = useState<'list' | 'detail'>('list');
+
+  useEffect(() => {
+    setSelectedEmail(dummyEmails[0]);
+  }, []);
 
   const handleSelectEmail = (email: Email) => {
     setSelectedEmail(email);
@@ -34,7 +38,7 @@ export function MailApp() {
       <div className="flex flex-1 min-w-0">
         {/* Desktop/Tablet Email List */}
         <div className="hidden md:flex md:w-[320px] lg:w-[380px] border-r bg-card flex-col">
-          <EmailList emails={dummyEmails} selectedEmailId={selectedEmail?.id} onSelectEmail={setSelectedEmail} />
+          <EmailList emails={dummyEmails} selectedEmailId={selectedEmail?.id} onSelectEmail={handleSelectEmail} />
         </div>
 
         {/* Desktop Email Display */}

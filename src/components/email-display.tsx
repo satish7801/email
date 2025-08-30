@@ -8,22 +8,37 @@ import { RichTextEditor } from './rich-text-editor';
 import { ScrollArea } from './ui/scroll-area';
 import { suggestReplies } from '@/ai/flows/suggest-replies-flow';
 import type { SuggestRepliesOutput } from '@/lib/types';
-import React from 'react';
+import React, { useState } from 'react';
 
 interface EmailDisplayProps {
   email: Email;
   onBack?: () => void;
 }
 
-export function EmailDisplay({ email, onBack }: EmailDisplayProps) {
-  const [suggestedReplies, setSuggestedReplies] = React.useState<SuggestRepliesOutput | null>(null);
-  const [isLoadingSuggestions, setIsLoadingSuggestions] = React.useState(false);
+export function EmailDisplay({ email: initialEmail, onBack }: EmailDisplayProps) {
+  const [email, setEmail] = useState(initialEmail);
+  const [suggestedReplies, setSuggestedReplies] = useState<SuggestRepliesOutput | null>(null);
+  const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
 
   const handleSuggestReplies = async () => {
     setIsLoadingSuggestions(true);
-    const replies = await suggestReplies({ emailBody: email.body });
-    setSuggestedReplies(replies);
-    setIsLoadingSuggestions(false);
+    try {
+      const replies = await suggestReplies({ emailBody: email.body });
+      setSuggestedReplies(replies);
+    } catch (error) {
+      console.error("Error suggesting replies:", error);
+    } finally {
+      setIsLoadingSuggestions(false);
+    }
+  };
+  
+  const handleSendMessage = (message: string) => {
+    const newMessage = `<p>${message}</p>`;
+    setEmail(prevEmail => ({
+        ...prevEmail,
+        body: prevEmail.body + `<div class="flex items-start gap-4 justify-end"><div class="prose prose-sm dark:prose-invert max-w-none text-primary-foreground bg-primary p-3 rounded-lg">${newMessage}</div></div>`
+    }));
+    setSuggestedReplies(null); 
   };
   
   return (
@@ -84,7 +99,7 @@ export function EmailDisplay({ email, onBack }: EmailDisplayProps) {
         </div>
       </ScrollArea>
       <Separator />
-      <RichTextEditor onSuggestReplies={handleSuggestReplies} suggestedReplies={suggestedReplies} isLoadingSuggestions={isLoadingSuggestions} />
+      <RichTextEditor onSuggestReplies={handleSuggestReplies} suggestedReplies={suggestedReplies} isLoadingSuggestions={isLoadingSuggestions} onSendMessage={handleSendMessage} />
     </div>
   );
 }

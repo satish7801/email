@@ -12,6 +12,7 @@ import {
   SuggestRepliesOutputSchema,
   type SuggestRepliesOutput,
 } from '@/lib/types';
+import { geminiPro } from '@genkit-ai/googleai';
 
 export async function suggestReplies(
   input: SuggestRepliesInput

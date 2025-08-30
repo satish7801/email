@@ -10,15 +10,30 @@ interface RichTextEditorProps {
   onSuggestReplies: () => void;
   suggestedReplies: SuggestRepliesOutput | null;
   isLoadingSuggestions: boolean;
+  onSendMessage: (message: string) => void;
 }
 
-export function RichTextEditor({ onSuggestReplies, suggestedReplies, isLoadingSuggestions }: RichTextEditorProps) {
+export function RichTextEditor({ onSuggestReplies, suggestedReplies, isLoadingSuggestions, onSendMessage }: RichTextEditorProps) {
   const [message, setMessage] = React.useState('');
 
   const handleSuggestionClick = (suggestion: string) => {
     setMessage(suggestion);
   };
   
+  const handleSend = () => {
+    if (message.trim()) {
+      onSendMessage(message.trim());
+      setMessage('');
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  };
+
   return (
     <div className="p-4 bg-card">
        {isLoadingSuggestions && (
@@ -44,12 +59,13 @@ export function RichTextEditor({ onSuggestReplies, suggestedReplies, isLoadingSu
           className="min-h-[20px] w-full rounded-none border-0 focus-visible:ring-0 p-4 text-base bg-background resize-none"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
+          onKeyDown={handleKeyDown}
           rows={1}
         />
         <Button variant="ghost" size="icon" onClick={onSuggestReplies}>
           <Sparkles className="h-5 w-5" />
         </Button>
-        <Button variant="ghost" size="icon">
+        <Button variant="ghost" size="icon" onClick={handleSend}>
           <Send className="h-5 w-5" />
         </Button>
       </div>
