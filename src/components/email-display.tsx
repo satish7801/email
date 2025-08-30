@@ -6,6 +6,9 @@ import { Archive, ArrowLeft, MoreVertical, Trash2 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { RichTextEditor } from './rich-text-editor';
 import { ScrollArea } from './ui/scroll-area';
+import { suggestReplies } from '@/ai/flows/suggest-replies-flow';
+import type { SuggestRepliesOutput } from '@/lib/types';
+import React from 'react';
 
 interface EmailDisplayProps {
   email: Email;
@@ -13,6 +16,16 @@ interface EmailDisplayProps {
 }
 
 export function EmailDisplay({ email, onBack }: EmailDisplayProps) {
+  const [suggestedReplies, setSuggestedReplies] = React.useState<SuggestRepliesOutput | null>(null);
+  const [isLoadingSuggestions, setIsLoadingSuggestions] = React.useState(false);
+
+  const handleSuggestReplies = async () => {
+    setIsLoadingSuggestions(true);
+    const replies = await suggestReplies({ emailBody: email.body });
+    setSuggestedReplies(replies);
+    setIsLoadingSuggestions(false);
+  };
+  
   return (
     <div className="flex flex-col h-full bg-background">
       <div className="p-4 border-b flex items-center justify-between gap-2">
@@ -56,16 +69,22 @@ export function EmailDisplay({ email, onBack }: EmailDisplayProps) {
         </div>
       </div>
       <ScrollArea className="flex-1">
-        <div className="p-6">
+        <div className="p-6 space-y-4">
             <h1 className="text-2xl font-bold mb-4">{email.subject}</h1>
-            <div
-            className="prose prose-sm dark:prose-invert max-w-none text-foreground"
-            dangerouslySetInnerHTML={{ __html: email.body }}
-            />
+            <div className="flex items-start gap-4">
+                <Avatar className="h-9 w-9">
+                    <AvatarImage src={email.contact.avatar} alt={email.contact.name} data-ai-hint="avatar person" />
+                    <AvatarFallback>{email.contact.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div
+                    className="prose prose-sm dark:prose-invert max-w-none text-foreground bg-secondary p-3 rounded-lg"
+                    dangerouslySetInnerHTML={{ __html: email.body }}
+                />
+            </div>
         </div>
       </ScrollArea>
       <Separator />
-      <RichTextEditor />
+      <RichTextEditor onSuggestReplies={handleSuggestReplies} suggestedReplies={suggestedReplies} isLoadingSuggestions={isLoadingSuggestions} />
     </div>
   );
 }

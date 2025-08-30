@@ -1,33 +1,57 @@
-'use client'
+'use client';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Bold, Italic, Underline, Strikethrough, Link, List, ListOrdered, Paperclip } from 'lucide-react';
-import { Separator } from './ui/separator';
+import { Send, Sparkles } from 'lucide-react';
+import React from 'react';
+import type { SuggestRepliesOutput } from '@/lib/types';
+import { Skeleton } from './ui/skeleton';
 
-export function RichTextEditor() {
+interface RichTextEditorProps {
+  onSuggestReplies: () => void;
+  suggestedReplies: SuggestRepliesOutput | null;
+  isLoadingSuggestions: boolean;
+}
+
+export function RichTextEditor({ onSuggestReplies, suggestedReplies, isLoadingSuggestions }: RichTextEditorProps) {
+  const [message, setMessage] = React.useState('');
+
+  const handleSuggestionClick = (suggestion: string) => {
+    setMessage(suggestion);
+  };
+  
   return (
     <div className="p-4 bg-card">
-      <div className="border rounded-lg overflow-hidden">
-        <div className="p-2 border-b flex items-center gap-1 flex-wrap bg-background">
-          <Button variant="ghost" size="icon"><Bold className="h-4 w-4" /></Button>
-          <Button variant="ghost" size="icon"><Italic className="h-4 w-4" /></Button>
-          <Button variant="ghost" size="icon"><Underline className="h-4 w-4" /></Button>
-          <Button variant="ghost" size="icon"><Strikethrough className="h-4 w-4" /></Button>
-          <Separator orientation="vertical" className="h-6 mx-1" />
-          <Button variant="ghost" size="icon"><Link className="h-4 w-4" /></Button>
-          <Button variant="ghost" size="icon"><List className="h-4 w-4" /></Button>
-          <Button variant="ghost" size="icon"><ListOrdered className="h-4 w-4" /></Button>
+       {isLoadingSuggestions && (
+          <div className="p-2 space-y-2">
+            <Skeleton className="h-8 w-1/3" />
+            <Skeleton className="h-8 w-2/5" />
+            <Skeleton className="h-8 w-1/4" />
+          </div>
+        )
+      }
+      {suggestedReplies && (
+        <div className="p-2 flex flex-wrap gap-2">
+          {suggestedReplies.suggestions.map((suggestion, index) => (
+            <Button key={index} variant="outline" size="sm" onClick={() => handleSuggestionClick(suggestion)}>
+              {suggestion}
+            </Button>
+          ))}
         </div>
+      )}
+      <div className="border rounded-lg overflow-hidden flex items-center">
         <Textarea
           placeholder="Reply..."
-          className="min-h-[120px] w-full rounded-none border-0 focus-visible:ring-0 p-4 text-base bg-background"
+          className="min-h-[20px] w-full rounded-none border-0 focus-visible:ring-0 p-4 text-base bg-background resize-none"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          rows={1}
         />
-        <div className="p-2 border-t flex justify-between items-center bg-background">
-          <Button variant="ghost" size="icon">
-            <Paperclip className="h-4 w-4" />
-          </Button>
-          <Button>Send</Button>
-        </div>
+        <Button variant="ghost" size="icon" onClick={onSuggestReplies}>
+          <Sparkles className="h-5 w-5" />
+        </Button>
+        <Button variant="ghost" size="icon">
+          <Send className="h-5 w-5" />
+        </Button>
       </div>
     </div>
   );

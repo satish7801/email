@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Mail, Phone, Video } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
-import { Separator } from './ui/separator';
 import { ScrollArea } from './ui/scroll-area';
 
 interface ContactPanelProps {
@@ -13,11 +12,6 @@ interface ContactPanelProps {
 }
 
 export function ContactPanel({ contact }: ContactPanelProps) {
-  const statusColor = {
-    Online: 'bg-green-500', // Using direct color for status is common
-    Offline: 'bg-gray-400',
-    Away: 'bg-yellow-500',
-  };
 
   return (
     <aside className="w-80 border-l bg-card flex flex-col h-full">
@@ -27,7 +21,7 @@ export function ContactPanel({ contact }: ContactPanelProps) {
             <AvatarImage src={contact.avatar} alt={contact.name} data-ai-hint="avatar person" />
             <AvatarFallback>{contact.name.charAt(0)}</AvatarFallback>
           </Avatar>
-          <span className={cn('absolute bottom-1 right-1 block h-4 w-4 rounded-full border-2 border-card', statusColor[contact.status])} />
+          <span className={cn('absolute bottom-1 right-1 block h-4 w-4 rounded-full border-2 border-card', contact.status === 'Online' ? 'bg-foreground' : 'bg-muted')} />
         </div>
         <h3 className="text-xl font-bold font-headline">{contact.name}</h3>
         <p className="text-sm text-muted-foreground">{contact.email}</p>

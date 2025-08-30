@@ -44,16 +44,15 @@ export function EmailList({ emails, selectedEmailId, onSelectEmail }: EmailListP
               key={email.id}
               onClick={() => onSelectEmail(email)}
               className={cn(
-                "p-4 cursor-pointer hover:bg-accent/50 relative",
+                "p-4 cursor-pointer hover:bg-accent/50",
                 selectedEmailId === email.id && 'bg-accent/80'
               )}
             >
-              {!email.isRead && <span className="absolute left-2 top-1/2 -translate-y-1/2 h-2 w-2 rounded-full bg-blue-500"></span>}
               <div className="flex justify-between items-start mb-1">
-                <p className={cn("font-semibold text-sm", !email.isRead ? "text-foreground" : "text-muted-foreground" )}>{email.from}</p>
+                <p className={cn("font-semibold text-sm", !email.isRead ? "font-bold text-foreground" : "font-normal text-muted-foreground" )}>{email.from}</p>
                 <time className="text-xs text-muted-foreground">{email.date}</time>
               </div>
-              <p className={cn("text-sm font-medium", !email.isRead && "text-foreground")}>{email.subject}</p>
+              <p className={cn("text-sm", !email.isRead ? "font-semibold text-foreground" : "font-medium text-muted-foreground")}>{email.subject}</p>
               <p className="text-xs text-muted-foreground truncate">{email.preview}</p>
               <div className="flex gap-1.5 mt-2">
                 {email.labels.map(label => <Badge key={label} variant="secondary" className="text-xs">{label}</Badge>)}

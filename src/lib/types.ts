@@ -1,3 +1,5 @@
+import {z} from 'zod';
+
 export interface Contact {
   name: string;
   email: string;
@@ -17,3 +19,15 @@ export interface Email {
   contact: Contact;
   labels: string[];
 }
+
+export const SuggestRepliesInputSchema = z.object({
+  emailBody: z.string().describe('The body of the email to reply to.'),
+});
+export type SuggestRepliesInput = z.infer<typeof SuggestRepliesInputSchema>;
+
+export const SuggestRepliesOutputSchema = z.object({
+  suggestions: z
+    .array(z.string())
+    .describe('A list of 3 suggested replies.'),
+});
+export type SuggestRepliesOutput = z.infer<typeof SuggestRepliesOutputSchema>;
