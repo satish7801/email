@@ -1,0 +1,71 @@
+import type { Email } from '@/lib/types';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Separator } from '@/components/ui/separator';
+import { Archive, ArrowLeft, MoreVertical, Trash2 } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { RichTextEditor } from './rich-text-editor';
+import { ScrollArea } from './ui/scroll-area';
+
+interface EmailDisplayProps {
+  email: Email;
+  onBack?: () => void;
+}
+
+export function EmailDisplay({ email, onBack }: EmailDisplayProps) {
+  return (
+    <div className="flex flex-col h-full bg-background">
+      <div className="p-4 border-b flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          {onBack &&
+            <Button variant="ghost" size="icon" className="md:hidden" onClick={onBack}>
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+          }
+          <div className="flex items-center gap-3">
+            <Avatar className="h-9 w-9">
+              <AvatarImage src={email.contact.avatar} alt={email.contact.name} data-ai-hint="avatar person" />
+              <AvatarFallback>{email.contact.name.charAt(0)}</AvatarFallback>
+            </Avatar>
+            <div>
+              <p className="font-semibold">{email.contact.name}</p>
+              <p className="text-xs text-muted-foreground">{email.contact.email}</p>
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center gap-1">
+          <time className="text-sm text-muted-foreground hidden sm:inline-block">{email.date}</time>
+          <Button variant="ghost" size="icon" className="hidden sm:inline-flex">
+            <Archive className="h-5 w-5" />
+          </Button>
+          <Button variant="ghost" size="icon" className="hidden sm:inline-flex">
+            <Trash2 className="h-5 w-5" />
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <MoreVertical className="h-5 w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem>Mark as unread</DropdownMenuItem>
+              <DropdownMenuItem>Star</DropdownMenuItem>
+              <DropdownMenuItem>Snooze</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+      <ScrollArea className="flex-1">
+        <div className="p-6">
+            <h1 className="text-2xl font-bold mb-4">{email.subject}</h1>
+            <div
+            className="prose prose-sm dark:prose-invert max-w-none text-foreground"
+            dangerouslySetInnerHTML={{ __html: email.body }}
+            />
+        </div>
+      </ScrollArea>
+      <Separator />
+      <RichTextEditor />
+    </div>
+  );
+}
