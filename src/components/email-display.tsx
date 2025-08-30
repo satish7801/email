@@ -86,16 +86,10 @@ export function EmailDisplay({ email: initialEmail, onBack }: EmailDisplayProps)
       <ScrollArea className="flex-1">
         <div className="p-6 space-y-4">
             <h1 className="text-2xl font-bold mb-4">{email.subject}</h1>
-            <div className="flex items-start gap-4">
-                <Avatar className="h-9 w-9">
-                    <AvatarImage src={email.contact.avatar} alt={email.contact.name} data-ai-hint="avatar person" />
-                    <AvatarFallback>{email.contact.name.charAt(0)}</AvatarFallback>
-                </Avatar>
-                <div
-                    className="prose prose-sm dark:prose-invert max-w-none text-foreground bg-secondary p-3 rounded-lg"
-                    dangerouslySetInnerHTML={{ __html: email.body }}
-                />
-            </div>
+            <div
+                className="prose prose-sm dark:prose-invert max-w-none"
+                dangerouslySetInnerHTML={{ __html: email.body }}
+            />
         </div>
       </ScrollArea>
       <Separator />
